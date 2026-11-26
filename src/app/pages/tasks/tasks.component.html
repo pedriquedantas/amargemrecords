@@ -1,0 +1,91 @@
+<header class="head">
+  <h1>A fazer</h1>
+  <div class="actions">
+    <label>
+      Perfil
+      <select [value]="filter()" (change)="setFilter($any($event.target).value)">
+        <option value="todas">Todos</option>
+        @for (r of roles; track r) {
+          <option [value]="r">{{ r }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="primary" (click)="openNew()">+ Nova tarefa</button>
+  </div>
+</header>
+
+@if (taskError()) {
+  <p class="error-banner" role="alert">{{ taskError() }}</p>
+}
+
+<div class="board" cdkDropListGroup>
+  @for (col of columns; track col.id) {
+    <section class="column">
+      <h2>
+        {{ col.label }}
+        <span class="count">{{ byStatus(col.id).length }}</span>
+      </h2>
+
+      <div
+        class="list"
+        cdkDropList
+        [cdkDropListData]="col.id"
+        (cdkDropListDropped)="drop($any($event), col.id)"
+      >
+        @for (task of byStatus(col.id); track task.id) {
+          <article class="card" cdkDrag [cdkDragData]="task" (cdkDragStarted)="onDrag(true)" (cdkDragEnded)="onDrag(false)">
+            <div class="card-top">
+              <span class="badge">{{ task.role }}</span>
+              <span class="card-actions">
+                <button type="button" (click)="openEdit(task)" aria-label="Editar">✎</button>
+                <button type="button" (click)="remove(task)" aria-label="Excluir">✕</button>
+              </span>
+            </div>
+            <h3>{{ task.title }}</h3>
+            @if (task.description) {
+              <p>{{ task.description }}</p>
+            }
+          </article>
+        } @empty {
+          <p class="empty">Sem tarefas</p>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+@if (formOpen()) {
+  <div class="overlay" (click)="closeForm()">
+    <form
+      class="modal"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="closeForm()"
+      novalidate
+    >
+      <h2>{{ editingId() ? 'Editar tarefa' : 'Nova tarefa' }}</h2>
+
+      <label for="title">Título</label>
+      <input id="title" type="text" formControlName="title" maxlength="120" autofocus />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <p class="error">Informe um título.</p>
+      }
+
+      <label for="description">Descrição</label>
+      <textarea id="description" rows="4" formControlName="description" maxlength="500"></textarea>
+
+      <label for="role">Permissão responsável</label>
+      <select id="role" formControlName="role">
+        @for (r of roles; track r) {
+          <option [value]="r">{{ r }}</option>
+        }
+      </select>
+
+      <div class="buttons">
+        <button type="button" class="ghost" (click)="closeForm()">Cancelar</button>
+        <button type="submit" class="primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+}

@@ -1,0 +1,26 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="img/logo-gold.png" alt="" />
+      <strong>A MARGEM <span>RECORDS</span></strong>
+    </div>
+
+    <nav>
+      @for (item of items(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active">
+          <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="user">
+      <span class="who"><strong>{{ username() }}</strong><small>{{ role() }}</small></span>
+      <button type="button" (click)="logout()">Sair</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

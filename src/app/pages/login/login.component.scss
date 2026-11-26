@@ -1,0 +1,151 @@
+:host {
+  display: block;
+}
+
+.login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.brand {
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+
+  img {
+    width: min(70%, 380px);
+    height: auto;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    color: #1a1a1a;
+
+    span {
+      color: var(--gold);
+    }
+  }
+}
+
+.panel {
+  background: radial-gradient(circle at 30% 20%, #1c1a14, var(--bg) 60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+
+  h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: #fff;
+  }
+
+  .sub {
+    margin: 0.25rem 0 1.75rem;
+    color: var(--muted);
+  }
+
+  label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.1rem;
+    background: #17171a;
+    border: 1px solid #2a2a30;
+    border-radius: 8px;
+    color: #fff;
+    font: inherit;
+
+    &:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+  }
+}
+
+.password {
+  position: relative;
+
+  input {
+    padding-right: 5.5rem;
+  }
+
+  .toggle {
+    position: absolute;
+    right: 0.5rem;
+    top: 0.35rem;
+    background: none;
+    border: 0;
+    color: var(--gold);
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 0.4rem 0.6rem;
+  }
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: #ff6b6b;
+  font-size: 0.9rem;
+}
+
+.submit {
+  padding: 0.85rem;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f3d77a, #c9972b);
+  color: #1a1305;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.mobile-logo {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .card .mobile-logo {
+    display: block;
+    width: 110px;
+    margin: 0 auto 1.5rem;
+    background: #fff;
+    border-radius: 50%;
+    padding: 0.5rem;
+  }
+}

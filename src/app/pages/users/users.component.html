@@ -1,0 +1,111 @@
+<header class="head">
+  <h1>Usuários</h1>
+  <button type="button" class="primary" (click)="openCreate()">+ Novo usuário</button>
+</header>
+
+@if (message()) {
+  <p class="notice" role="status">{{ message() }}</p>
+}
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Usuário</th>
+        <th>Permissão</th>
+        <th>Status</th>
+        <th class="right">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of list(); track u.id) {
+        <tr [class.inactive]="!u.active">
+          <td>{{ u.username }} @if (isMe(u)) { <small>(você)</small> }</td>
+          <td>
+            <select
+              [value]="u.role"
+              [disabled]="isMe(u) || saving()"
+              (change)="changeRole(u, $any($event.target).value)"
+              [attr.aria-label]="'Permissão de ' + u.username"
+            >
+              @for (r of roles; track r) {
+                <option [value]="r" [selected]="r === u.role">{{ r }}</option>
+              }
+            </select>
+          </td>
+          <td>
+            <span class="status" [class.off]="!u.active">{{ u.active ? 'Ativo' : 'Desativado' }}</span>
+          </td>
+          <td class="right">
+            <button type="button" class="ghost" [disabled]="saving()" (click)="openPassword(u)">Redefinir senha</button>
+            @if (!isMe(u)) {
+              <button type="button" class="ghost" [disabled]="saving()" (click)="toggleActive(u)">
+                {{ u.active ? 'Desativar' : 'Reativar' }}
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="empty">{{ loading() ? 'Carregando...' : 'Nenhum usuário.' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (dialog(); as d) {
+  <div class="overlay" (click)="closeDialog()">
+    @if (d.kind === 'create') {
+      <form class="modal" [formGroup]="createForm" (ngSubmit)="create()" (click)="$event.stopPropagation()" novalidate>
+        <h2>Novo usuário</h2>
+
+        <label for="c-user">Usuário</label>
+        <input id="c-user" formControlName="username" autocomplete="off" placeholder="ex.: joao.silva" />
+        @if (createForm.controls.username.touched && createForm.controls.username.invalid) {
+          <p class="error">3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou _.</p>
+        }
+
+        <label for="c-pass">Senha</label>
+        <input id="c-pass" type="text" formControlName="password" autocomplete="off" placeholder="mínimo 8 caracteres" />
+        @if (createForm.controls.password.touched && createForm.controls.password.invalid) {
+          <p class="error">A senha deve ter de 8 a 72 caracteres.</p>
+        }
+
+        <label for="c-role">Permissão</label>
+        <select id="c-role" formControlName="role">
+          @for (r of roles; track r) {
+            <option [value]="r">{{ r }}</option>
+          }
+        </select>
+
+        @if (dialogError()) {
+          <p class="error" role="alert">{{ dialogError() }}</p>
+        }
+        <div class="buttons">
+          <button type="button" class="ghost" (click)="closeDialog()">Cancelar</button>
+          <button type="submit" class="primary" [disabled]="saving()">Criar</button>
+        </div>
+      </form>
+    } @else {
+      <form class="modal" [formGroup]="passwordForm" (ngSubmit)="savePassword()" (click)="$event.stopPropagation()" novalidate>
+        <h2>Redefinir senha</h2>
+        <p class="hint">Usuário: <strong>{{ d.user.username }}</strong></p>
+
+        <label for="p-pass">Nova senha</label>
+        <input id="p-pass" type="text" formControlName="password" autocomplete="off" placeholder="mínimo 8 caracteres" />
+        @if (passwordForm.controls.password.touched && passwordForm.controls.password.invalid) {
+          <p class="error">A senha deve ter de 8 a 72 caracteres.</p>
+        }
+
+        @if (dialogError()) {
+          <p class="error" role="alert">{{ dialogError() }}</p>
+        }
+        <div class="buttons">
+          <button type="button" class="ghost" (click)="closeDialog()">Cancelar</button>
+          <button type="submit" class="primary" [disabled]="saving()">Salvar</button>
+        </div>
+      </form>
+    }
+  </div>
+}
